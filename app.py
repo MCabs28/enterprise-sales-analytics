@@ -1,7 +1,6 @@
-from src.utils.logger import get_logger
+from src.config.settings import RAW_DATA_PATH
+from src.extract.excel_reader import ExcelReader
 
-logger = get_logger(__name__)
+reader = ExcelReader(RAW_DATA_PATH)
 
-logger.info("Enterprise Sales Analytics started.")
-logger.warning("This is a sample warning.")
-logger.error("This is a sample error.")
+print(reader.get_sheet_names())
