@@ -1,50 +1,57 @@
-from src.config.settings import RAW_DATA_PATH, DATABASE_URL
+from src.config.settings import DATABASE_URL, RAW_DATA_PATH
 from src.extract.excel_reader import ExcelReader
-from src.transform.data_cleaner import DataCleaner
-from src.validate.data_validator import DataValidator
 from src.load.postgres_loader import PostgresLoader
+from src.transform.data_cleaner import DataCleaner
+from src.utils.logger import get_logger
+from src.validate.data_validator import DataValidator
 
-print(DATABASE_URL)
-
-# Extract
-
-reader = ExcelReader(RAW_DATA_PATH)
+logger = get_logger(__name__)
 
 
-orders = reader.read_sheet("Orders")
+def main() -> None:
+    """
+    Run the Enterprise Sales Analytics ETL pipeline.
+    """
 
-# Transform
+    # Extract
 
-cleaner = DataCleaner(orders)
+    reader = ExcelReader(RAW_DATA_PATH)
+    orders = reader.read_sheet("Orders")
 
-clean_orders = cleaner.clean()
+    # Transform
 
-# Validate
+    cleaner = DataCleaner(orders)
+    clean_orders = cleaner.clean()
 
-required_columns = [
-    "order_id",
-    "customer_name",
-    "sales",
-    "profit",
-]
+    # Validate
 
-validator = DataValidator(clean_orders)
+    required_columns = [
+        "order_id",
+        "customer_name",
+        "sales",
+        "profit",
+    ]
 
-is_valid = validator.validate(required_columns)
+    validator = DataValidator(clean_orders)
+    is_valid = validator.validate(required_columns)
 
-# Load
+    # Load
 
-if is_valid:
-    print("Validation passed")
+    if is_valid:
+        logger.info("Validation passed.")
 
-    loader = PostgresLoader(DATABASE_URL)
+        loader = PostgresLoader(DATABASE_URL)
 
-    loader.load_dataframe(
-        dataframe=clean_orders,
-        table_name="orders",
-    )
+        loader.load_dataframe(
+            dataframe=clean_orders,
+            table_name="orders",
+        )
 
-    print("Pipeline completed successfully.")
+        logger.info("Pipeline completed successfully.")
 
-else:
-    print("Validation failed")
+    else:
+        logger.error("Validation failed.")
+
+
+if __name__ == "__main__":
+    main()

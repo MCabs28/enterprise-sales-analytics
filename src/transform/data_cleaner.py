@@ -33,7 +33,10 @@ class DataCleaner:
         logger.info("Standardizing column names.")
 
         self.dataframe.columns = (
-            self.dataframe.columns.str.strip().str.lower().str.replace(" ", "_")
+            self.dataframe.columns.str.strip()
+            .str.lower()
+            .str.replace(r"[^\w]+", "_", regex=True)
+            .str.strip("_")
         )
 
         return self.dataframe
