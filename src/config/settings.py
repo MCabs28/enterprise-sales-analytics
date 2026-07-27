@@ -35,3 +35,13 @@ DB_CONFIG = {
     "user": os.getenv("DB_USER"),
     "password": os.getenv("DB_PASSWORD"),
 }
+
+# SQLAlchemy Connection URL
+
+DATABASE_URL = (
+    f"postgresql+psycopg2://"
+    f"{DB_CONFIG['user']}:{DB_CONFIG['password']}"
+    f"@{DB_CONFIG['host']}:"
+    f"{DB_CONFIG['port']}/"
+    f"{DB_CONFIG['database']}"
+)
